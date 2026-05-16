@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Track Request Status{% endblock %}
+
+{% block content %}
+<div class="hero" style="padding:2rem;">
+  <h1 style="font-size:1.8rem;">Track Your Request</h1>
+  <div class="gold-bar"></div>
+  <p>Enter your queue number or student ID to check your request status.</p>
+</div>
+
+<div class="container-sm">
+  <div class="card" style="margin-bottom:1.5rem;">
+    <div class="card-header">🔍 Search Request</div>
+    <div class="card-body">
+      <div class="form-group">
+        <label>Queue Number (today)</label>
+        <input type="number" id="queueInput" placeholder="e.g. 007" min="1" />
+      </div>
+      <div style="text-align:center;color:var(--muted);font-size:.85rem;margin:.5rem 0;">— or —</div>
+      <div class="form-group">
+        <label>Student ID</label>
+        <input type="text" id="sidInput" placeholder="e.g. 2021-00123" />
+      </div>
+      <button onclick="checkStatus()" class="btn btn-primary" style="width:100%;">Check Status</button>
+    </div>
+  </div>
+
+  <div id="result" style="display:none;"></div>
+</div>
+
+<script>
+async function checkStatus() {
+  const q   = document.getElementById('queueInput').value.trim();
+  const sid = document.getElementById('sidInput').value.trim();
+  const resultDiv = document.getElementById('result');
+
+  if (!q && !sid) {
+    alert('Please enter a queue number or student ID.');
+    return;
+  }
+
+  resultDiv.style.display = 'none';
+  resultDiv.innerHTML = '<p style="text-align:center;color:var(--muted);padding:1rem;">Loading…</p>';
+  resultDiv.style.display = 'block';
+
+  const params = new URLSearchParams();
+  if (q)   params.set('q', q);
+  if (sid) params.set('sid', sid);
+
+  const res  = await fetch('/track/status?' + params);
+  const data = await res.json();
+
+  if (!res.ok) {
+    resultDiv.innerHTML = `
+      <div class="card">
+        <div class="card-body" style="text-align:center;padding:2rem;">
+          <div style="font-size:2rem;">😕</div>
+          <p style="color:var(--danger);font-weight:600;margin-top:.5rem;">${data.error}</p>
+          <p style="color:var(--muted);font-size:.85rem;">Make sure you submitted your request today.</p>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const statusColors = {
+    'Pending': 'badge-pending',
+    'Processing': 'badge-processing',
+    'Ready for Release': 'badge-ready',
+    'Released': 'badge-released'
+  };
+  const badgeClass = statusColors[data.status] || 'badge-pending';
+
+  resultDiv.innerHTML = `
+    <div class="card">
+      <div class="card-header">📋 Request Found</div>
+      <div class="card-body">
+        <div style="text-align:center;margin-bottom:1.5rem;">
+          <div style="font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;">Queue Number</div>
+          <div style="font-family:'Playfair Display',serif;font-size:4rem;color:var(--navy);line-height:1;">${String(data.queue_number).padStart(3,'0')}</div>
+        </div>
+        <table>
+          <tr><td style="color:var(--muted);width:40%;">Name</td><td><strong>${data.full_name}</strong></td></tr>
+          <tr><td style="color:var(--muted);">Student ID</td><td>${data.student_id}</td></tr>
+          <tr><td style="color:var(--muted);">Course / Year</td><td>${data.course} — ${data.year_level}</td></tr>
+          <tr><td style="color:var(--muted);">Submitted</td><td>${data.created_at}</td></tr>
+          <tr><td style="color:var(--muted);">Status</td><td><span class="badge ${badgeClass}">${data.status}</span></td></tr>
+        </table>
+      </div>
+    </div>`;
+}
+
+// Allow Enter key
+document.addEventListener('keydown', e => { if (e.key === 'Enter') checkStatus(); });
+</script>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div style="min-height:80vh;display:flex;align-items:center;justify-content:center;padding:2rem;">
+  <div style="background:white;border-radius:16px;box-shadow:0 8px 40px rgba(13,43,85,.15);width:100%;max-width:420px;overflow:hidden;">
+    <div style="background:linear-gradient(135deg,var(--navy),#1a3a6e);padding:2rem;text-align:center;">
+      <div style="font-size:2.5rem;">🎒</div>
+      <h2 style="font-family:'Playfair Display',serif;color:white;margin:.5rem 0 .2rem;">Create Account</h2>
+      <p style="color:var(--gold-lt);font-size:.85rem;">Student Registration</p>
+    </div>
+    <div style="padding:2rem;">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for cat, msg in messages %}
+          <div style="padding:.75rem 1rem;border-radius:8px;margin-bottom:1rem;font-size:.85rem;
+               background:{{'#fee2e2' if cat=='danger' else '#d1fae5'}};
+               color:{{'#991b1b' if cat=='danger' else '#065f46'}};
+               border-left:4px solid {{'#dc2626' if cat=='danger' else '#16a34a'}};">{{ msg }}</div>
+        {% endfor %}
+      {% endwith %}
+      <form method="POST">
+        <div class="form-group"><label>Full Name</label><input type="text" name="full_name" placeholder="Last, First Middle" required></div>
+        <div class="form-group"><label>Student ID</label><input type="text" name="student_id" placeholder="e.g. 2021-00123" required></div>
+        <div class="form-group"><label>Username</label><input type="text" name="username" required></div>
+        <div class="form-group"><label>Password</label><input type="password" name="password" required></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:.85rem;">Create Account →</button>
+      </form>
+      <div style="text-align:center;margin-top:1rem;font-size:.85rem;color:var(--muted);">
+        Already have an account? <a href="/login" style="color:var(--navy);font-weight:600;">Sign in</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

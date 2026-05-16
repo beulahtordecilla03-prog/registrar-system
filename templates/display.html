@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Queue Display Board</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0d2b55;
+      --gold: #c89b3c;
+      --gold-lt: #f0d27a;
+      --white: #ffffff;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+    body {
+      background: var(--navy);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: rgba(0,0,0,.3);
+      border-bottom: 3px solid var(--gold);
+      padding: 1rem 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem; color: var(--gold);
+    }
+    #clock { font-size: 1.2rem; color: var(--gold-lt); font-weight: 300; }
+
+    .board { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; padding: 1.5rem; align-content: start; }
+
+    .tile {
+      border: 2px solid rgba(200,155,60,.3);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+      background: rgba(255,255,255,.04);
+      transition: all .4s;
+    }
+    .tile.status-pending    { border-color: rgba(200,155,60,.3); }
+    .tile.status-processing { border-color: #3b82f6; background: rgba(59,130,246,.1); }
+    .tile.status-ready      { border-color: #16a34a; background: rgba(22,163,74,.1); animation: pulse 1.5s infinite; }
+    .tile.status-released   { opacity: .4; }
+
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(22,163,74,.4); }
+      50%      { box-shadow: 0 0 0 8px rgba(22,163,74,0); }
+    }
+
+    .tile .num {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem; line-height: 1;
+      color: var(--gold);
+    }
+    .tile.status-processing .num { color: #60a5fa; }
+    .tile.status-ready      .num { color: #4ade80; }
+
+    .tile .name  { font-size: .75rem; color: rgba(255,255,255,.7); margin-top: .4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tile .st    { font-size: .7rem; margin-top: .3rem; font-weight: 600; letter-spacing: .03em; }
+    .tile.status-pending    .st { color: var(--gold-lt); }
+    .tile.status-processing .st { color: #93c5fd; }
+    .tile.status-ready      .st { color: #86efac; }
+    .tile.status-released   .st { color: #9ca3af; }
+
+    .legend {
+      display: flex; gap: 1.5rem; justify-content: center;
+      padding: .75rem; background: rgba(0,0,0,.3);
+      border-top: 1px solid rgba(200,155,60,.2);
+      font-size: .78rem;
+    }
+    .leg-item { display:flex; align-items:center; gap:.4rem; }
+    .dot { width:10px;height:10px;border-radius:50%; }
+    .dot-p { background:var(--gold); }
+    .dot-pr { background:#3b82f6; }
+    .dot-r { background:#16a34a; }
+    .dot-d { background:#6b7280; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🎓 University Registrar — Queue Board</h1>
+  <div id="clock">--:-- --</div>
+</header>
+
+<div class="board" id="board">
+  <div style="color:rgba(255,255,255,.4);padding:2rem;grid-column:1/-1;text-align:center;">Loading queue…</div>
+</div>
+
+<div class="legend">
+  <div class="leg-item"><div class="dot dot-p"></div> Pending</div>
+  <div class="leg-item"><div class="dot dot-pr"></div> Processing</div>
+  <div class="leg-item"><div class="dot dot-r"></div> Ready for Release ✨</div>
+  <div class="leg-item"><div class="dot dot-d"></div> Released</div>
+</div>
+
+<script>
+function tick() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('en-PH', {hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+}
+tick();
+setInterval(tick, 1000);
+
+async function refreshBoard() {
+  const res  = await fetch('/display/data');
+  const rows = await res.json();
+  const board = document.getElementById('board');
+
+  if (!rows.length) {
+    board.innerHTML = '<div style="color:rgba(255,255,255,.4);padding:3rem;grid-column:1/-1;text-align:center;font-size:1.2rem;">No requests for today yet.</div>';
+    return;
+  }
+
+  const statusClass = {
+    'Pending':'status-pending',
+    'Processing':'status-processing',
+    'Ready for Release':'status-ready',
+    'Released':'status-released'
+  };
+
+  board.innerHTML = rows.map(r => `
+    <div class="tile ${statusClass[r.status] || 'status-pending'}">
+      <div class="num">${String(r.queue_number).padStart(3,'0')}</div>
+      <div class="name">${r.full_name.split(',')[0]}</div>
+      <div class="st">${r.status}</div>
+    </div>
+  `).join('');
+}
+
+refreshBoard();
+setInterval(refreshBoard, 5000); // refresh every 5 seconds
+</script>
+
+</body>
+</html>

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Request Submitted — Queue #{{ req.queue_number }}{% endblock %}
+
+{% block content %}
+<div class="container-sm" style="padding-top:2.5rem;">
+
+  <div style="text-align:center;margin-bottom:2rem;">
+    <div style="font-size:3rem;">✅</div>
+    <h2 style="font-family:'Playfair Display',serif;color:var(--navy);margin:.5rem 0;">Request Submitted!</h2>
+    <p style="color:var(--muted);">Please take note of your queue number below.</p>
+  </div>
+
+  <!-- QUEUE NUMBER -->
+  <div class="queue-box" style="margin-bottom:1.5rem;">
+    <div style="font-size:.85rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-lt);margin-bottom:.5rem;">Your Queue Number</div>
+    <div class="queue-number">{{ "%03d"|format(req.queue_number) }}</div>
+    <div style="margin-top:.5rem;font-size:.9rem;color:rgba(255,255,255,.7);">
+      {{ req.created_at.strftime("%B %d, %Y — %I:%M %p") }}
+    </div>
+  </div>
+
+  <!-- STUDENT DETAILS -->
+  <div class="card" style="margin-bottom:1.5rem;">
+    <div class="card-header">📋 Request Summary</div>
+    <div class="card-body">
+      <table>
+        <tr><td style="color:var(--muted);width:40%;">Name</td><td><strong>{{ req.full_name }}</strong></td></tr>
+        <tr><td style="color:var(--muted);">Student ID</td><td>{{ req.student_id }}</td></tr>
+        <tr><td style="color:var(--muted);">Course / Year</td><td>{{ req.course }} — {{ req.year_level }}</td></tr>
+        <tr><td style="color:var(--muted);">Purpose</td><td>{{ req.purpose }}</td></tr>
+        <tr><td style="color:var(--muted);">Status</td><td><span class="badge badge-pending">Pending</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- DOCUMENT LIST -->
+  <div class="card" style="margin-bottom:1.5rem;">
+    <div class="card-header">📄 Documents Requested</div>
+    <div class="card-body" style="padding:0;">
+      <table>
+        <thead>
+          <tr>
+            <th>Document</th>
+            <th>Copies</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td>{{ item.doc_name }}</td>
+            <td>{{ item.copies }}</td>
+            <td>₱{{ "%.2f"|format(item.copies * item.fee) }}</td>
+          </tr>
+          {% endfor %}
+          <tr>
+            <td colspan="2" style="text-align:right;font-weight:700;color:var(--navy);">Total Fee</td>
+            <td style="font-weight:700;color:var(--navy);">₱{{ "%.2f"|format(total_fee) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="alert alert-info">
+    <strong>📌 What to do next:</strong> Wait for your queue number to be called at the Registrar window. You may also track your status at <a href="/track" style="color:var(--navy);">/track</a> using your student ID.
+  </div>
+
+  <div style="display:flex;gap:1rem;justify-content:center;margin-top:1.5rem;">
+    <a href="/request" class="btn btn-outline">Submit Another Request</a>
+    <a href="/track" class="btn btn-primary">Track My Status</a>
+    <button onclick="window.print()" class="btn btn-gold">🖨️ Print</button>
+  </div>
+
+</div>
+
+<style>
+  @media print {
+    nav, footer, .btn { display: none !important; }
+    body { background: white; }
+  }
+</style>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Request Documents{% endblock %}
+
+{% block content %}
+<div class="hero" style="padding:2rem;">
+  <h1 style="font-size:1.8rem;">Document Request Form</h1>
+  <div class="gold-bar"></div>
+  <p>Fill in your details and select the documents you need.</p>
+</div>
+
+<div class="container-sm">
+  <form method="POST" action="/request" id="reqForm">
+
+    <!-- STUDENT INFORMATION -->
+    <div class="card" style="margin-bottom:1.5rem;">
+      <div class="card-header">👤 Student Information</div>
+      <div class="card-body">
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Student ID *</label>
+            <input type="text" name="student_id" placeholder="e.g. 2021-00123" required />
+          </div>
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" name="full_name" placeholder="Last, First Middle" required />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Course / Program *</label>
+            <select name="course" required>
+              <option value="" disabled selected>Select course</option>
+              <option>BS Computer Science</option>
+              <option>BS Information Technology</option>
+              <option>BS Business Administration</option>
+              <option>BS Nursing</option>
+              <option>BS Education</option>
+              <option>BS Engineering</option>
+              <option>AB Communication</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Year Level *</label>
+            <select name="year_level" required>
+              <option value="" disabled selected>Select year</option>
+              <option>1st Year</option>
+              <option>2nd Year</option>
+              <option>3rd Year</option>
+              <option>4th Year</option>
+              <option>5th Year</option>
+              <option>Graduate / Alumni</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Contact Number *</label>
+          <input type="tel" name="contact" placeholder="09xxxxxxxxx" required />
+        </div>
+        <div class="form-group">
+          <label>Purpose of Request *</label>
+          <select name="purpose" required>
+            <option value="" disabled selected>Select purpose</option>
+            <option>Employment</option>
+            <option>Scholarship Application</option>
+            <option>Board Exam / PRC</option>
+            <option>Further Studies / Graduate School</option>
+            <option>Transfer to Another School</option>
+            <option>Personal Records</option>
+            <option>Government Requirements</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCUMENT SELECTION -->
+    <div class="card" style="margin-bottom:1.5rem;">
+      <div class="card-header">📋 Select Documents & Copies</div>
+      <div class="card-body">
+        <p style="color:var(--muted);font-size:.88rem;margin-bottom:1.2rem;">
+          Enter the number of copies you need per document. Leave at 0 if not needed.
+        </p>
+        <div style="display:flex;flex-direction:column;gap:.8rem;">
+          {% for doc in documents %}
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;border:1.5px solid #e5e7eb;border-radius:8px;background:var(--gray);">
+            <div>
+              <input type="hidden" name="doc_id" value="{{ doc.id }}" />
+              <div style="font-weight:600;font-size:.95rem;">{{ doc.name }}</div>
+              <div style="color:var(--gold);font-size:.82rem;font-weight:600;">₱{{ "%.2f"|format(doc.fee) }} per copy</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:.5rem;">
+              <label style="font-size:.8rem;color:var(--muted);margin:0;">Copies:</label>
+              <input type="number" name="copies" value="0" min="0" max="10"
+                style="width:70px;text-align:center;padding:.4rem;" />
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- ESTIMATED FEE -->
+    <div class="card" style="margin-bottom:1.5rem;border:2px solid var(--gold);">
+      <div class="card-body" style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:.85rem;color:var(--muted);">Estimated Total Fee</div>
+          <div id="totalFee" style="font-family:'Playfair Display',serif;font-size:2rem;color:var(--navy);">₱0.00</div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="padding:.9rem 2rem;font-size:1rem;">
+          Submit Request & Get Queue Number →
+        </button>
+      </div>
+    </div>
+
+  </form>
+</div>
+
+<script>
+  // Live fee calculator
+  const fees = { {% for doc in documents %}{{ doc.id }}: {{ doc.fee }}{% if not loop.last %},{% endif %}{% endfor %} };
+  const docInputs = document.querySelectorAll('input[name="doc_id"]');
+
+  function calcTotal() {
+    let total = 0;
+    document.querySelectorAll('input[name="copies"]').forEach((inp, i) => {
+      const docId = parseInt(docInputs[i].value);
+      total += (parseInt(inp.value) || 0) * (fees[docId] || 0);
+    });
+    document.getElementById('totalFee').textContent = '₱' + total.toFixed(2);
+  }
+
+  document.querySelectorAll('input[name="copies"]').forEach(inp => {
+    inp.addEventListener('input', calcTotal);
+  });
+</script>
+{% endblock %}
